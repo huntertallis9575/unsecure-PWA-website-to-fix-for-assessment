@@ -4,6 +4,8 @@ from flask import request
 from flask import redirect
 from flask_cors import CORS
 import user_management as dbHandler
+import bcrypt
+
 
 # Code snippet for logging a message
 # app.logger.critical("message")
@@ -37,7 +39,12 @@ def signup():
         username = request.form["username"]
         password = request.form["password"]
         DoB = request.form["dob"]
-        dbHandler.insertUser(username, password, DoB)
+        # salted and hashed passwords initially
+        my_encoded_password = password.encode()
+        my_encoded_DoB = DoB.encode()
+        password2 = bcrypt.hashpw(my_encoded_password, bcrypt.gensalt())
+        Dob2 = bcrypt.hashpw(my_encoded_DoB, bcrypt.gensalt())
+        dbHandler.insertUser(username, password2, Dob2)
         return render_template("/index.html")
     else:
         return render_template("/signup.html")
@@ -63,6 +70,7 @@ def home():
             return render_template("/success.html", value=username, state=isLoggedIn)
         else:
             return render_template("/index.html")
+
     else:
         return render_template("/index.html")
 
@@ -70,4 +78,4 @@ def home():
 if __name__ == "__main__":
     app.config["TEMPLATES_AUTO_RELOAD"] = True
     app.config["SEND_FILE_MAX_AGE_DEFAULT"] = 0
-    app.run(debug=True, host="0.0.0.0", port=5000)
+    app.run(debug=False, host="0.0.0.0", port=5000)
